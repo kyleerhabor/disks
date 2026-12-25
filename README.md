@@ -36,15 +36,20 @@ You can add the flake as an input to your flake:
 
 ```nix
 inputs.disks.url = "github:kyleerhabor/disks";
-inputs.disks.inputs.nixpkgs.follows = "nixpkgs";
 ```
 
-For [nix-darwin](https://github.com/nix-darwin/nix-darwin) configurations, include the package:
+For [nix-darwin](https://github.com/nix-darwin/nix-darwin) configurations, apply the overlay and include the package:
 
 ```nix
-environment.systemPackages = [
-  inputs.disks.packages.${pkgs.stdenv.hostPlatform.system}.default
-];
+{ inputs, pkgs, ... }: {
+  # List of overlays to apply to Nixpkgs.
+  nixpkgs.overlays = [inputs.disks.overlays.default];
+
+  # The set of packages that appear in /run/current-system/sw.
+  environment.systemPackages = [
+    pkgs.disks
+  ];
+}
 ```
 
 `darwin-rebuild switch` installs the app to `/Applications/Nix Apps`.
