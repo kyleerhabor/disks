@@ -9,7 +9,7 @@ on:
 permissions: {}
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-27
     steps:
       - uses: actions/checkout@v7
       - name: Import Developer ID certificate
