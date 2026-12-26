@@ -148,7 +148,9 @@
 				00DB5C6C301FF77000E55ED7 /* Frameworks */,
 				000B4915300899E100A0015B /* Products */,
 			);
+			indentWidth = 2;
 			sourceTree = "<group>";
+			tabWidth = 2;
 		};
 		000B4915300899E100A0015B /* Products */ = {
 			isa = PBXGroup;

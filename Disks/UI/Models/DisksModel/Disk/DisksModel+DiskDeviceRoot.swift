@@ -164,11 +164,7 @@ extension DisksModel {
             roots[volume.deviceIdentifier] = root
           }
         case .other:
-          // This should make non-bare content types fail with not found.
-          guard let partitions = entry.partitions,
-                partitions.isEmpty else {
-            continue
-          }
+          break
       }
 
       roots[entry.deviceIdentifier] = root
