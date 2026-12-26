@@ -10,14 +10,9 @@ import SwiftUI
 @main
 struct DisksApp: App {
   @NSApplicationDelegateAdaptor private var delegate: AppDelegate
-  @State private var disks = DisksModel()
 
   var body: some Scene {
     AppScene()
-      .environment(self.disks)
-  }
-
-  init() {
-    self.delegate.disks = self.disks
+      .environment(self.delegate.disks)
   }
 }

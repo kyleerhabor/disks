@@ -7,8 +7,9 @@
 
 import AppKit
 
+@MainActor
 class AppDelegate: NSObject, NSApplicationDelegate {
-  var disks: DisksModel!
+  let disks = DisksModel()
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     self.disks.start()
