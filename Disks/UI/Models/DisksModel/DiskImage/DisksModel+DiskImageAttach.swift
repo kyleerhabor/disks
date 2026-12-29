@@ -74,7 +74,7 @@ private struct DiskImageMounter: DisksModelMounter {
     let info: InfoProcessOutput
 
     do {
-      info = try self.decode(output: try await self.process(arguments: ["info", "-plist"]))
+      info = try self.decode(output: try await self.process(executable: .hdiutil, arguments: ["info", "-plist"]))
     } catch {
       throw DisksModelAttachDiskImageError(reason: .info(error))
     }
@@ -89,7 +89,9 @@ private struct DiskImageMounter: DisksModelMounter {
     let encryption: EncryptionProcessOutput
 
     do {
-      encryption = try self.decode(output: try await self.process(arguments: ["isencrypted", url.absoluteString, "-plist"]))
+      encryption = try self.decode(
+        output: try await self.process(executable: .hdiutil, arguments: ["isencrypted", url.absoluteString, "-plist"]),
+      )
     } catch {
       throw DisksModelAttachDiskImageError(reason: .encryption(error))
     }
@@ -196,7 +198,8 @@ private struct DiskImageMounter: DisksModelMounter {
 
       do {
         try await self.process(
-          arguments: ["attach", self.url.absoluteString, "-stdinpass"],
+          executable: .diskutil,
+          arguments: ["image", "--stdinpassphrase", "attach", self.url.absoluteString],
           input: password.data(using: .utf8)!,
         )
       } catch {
@@ -219,7 +222,7 @@ private struct DiskImageMounter: DisksModelMounter {
     }
 
     do {
-      try await self.process(arguments: ["attach", self.url.absoluteString])
+      try await self.process(executable: .diskutil, arguments: ["image", "attach", self.url.absoluteString])
     } catch {
       self.presentUnlockFailureScene(name: name)
 
@@ -242,7 +245,8 @@ private struct DiskImageMounter: DisksModelMounter {
   func resume(password: String) async throws(DisksModelAttachDiskImageError) {
     do {
       try await self.process(
-        arguments: ["attach", self.url.absoluteString, "-stdinpass"],
+        executable: .diskutil,
+        arguments: ["image", "--stdinpassphrase", "attach", self.url.absoluteString],
         input: password.data(using: .utf8)!,
       )
     } catch {
@@ -289,13 +293,14 @@ private struct DiskImageMounter: DisksModelMounter {
 
   @discardableResult
   private func process(
+    executable: URL,
     arguments: [String],
     input: some DataProtocol = Data(),
   ) async throws(DisksModelAttachDiskImageProcessError) -> ProcessOutput {
     let output: ProcessOutput
 
     do {
-      output = try await Process.run(executable: .hdiutil, arguments: arguments, input: input)
+      output = try await Process.run(executable: executable, arguments: arguments, input: input)
     } catch {
       throw DisksModelAttachDiskImageProcessError(reason: .run(error))
     }
