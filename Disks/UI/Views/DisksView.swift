@@ -12,8 +12,11 @@ import OSLog
 
 struct DisksView: View {
   @Environment(DisksModel.self) private var disks
-  
+  @Environment(LaunchAtLoginModel.self) private var launchAtLogin
+
   var body: some View {
+    @Bindable var launchAtLogin = self.launchAtLogin
+
     if !self.disks.diskDrives.isEmpty {
       Section {
         ForEach(self.disks.diskDrives) { drive in
@@ -52,6 +55,22 @@ struct DisksView: View {
         }
       } label: {
         Text(verbatim: "Open...")
+      }
+    }
+
+    Section {
+      if launchAtLogin.requiresApproval {
+        Button {
+          launchAtLogin.openLoginItems()
+        } label: {
+          Text(verbatim: "Launch at Login")
+          Text(verbatim: "Requires approval in Login Items")
+        }
+      } else {
+        Toggle(isOn: $launchAtLogin.isToggleOn) {
+          Text(verbatim: "Launch at Login")
+        }
+        .disabled(launchAtLogin.isToggleDisabled)
       }
     }
 

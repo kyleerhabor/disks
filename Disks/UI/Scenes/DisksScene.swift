@@ -9,6 +9,7 @@ import SwiftUI
 
 struct DisksScene: Scene {
   @Environment(DisksModel.self) private var disks
+  @Environment(LaunchAtLoginModel.self) private var launchAtLogin
   // This prevents the app from quitting after the user removes it from the menu bar.
   @State private var isInserted = true
 
@@ -16,6 +17,7 @@ struct DisksScene: Scene {
     MenuBarExtra(isInserted: $isInserted) {
       DisksView()
         .environment(self.disks)
+        .environment(self.launchAtLogin)
     } label: {
       Label {
         Text(verbatim: "Disks")

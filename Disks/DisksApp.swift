@@ -14,5 +14,6 @@ struct DisksApp: App {
   var body: some Scene {
     AppScene()
       .environment(self.delegate.disks)
+      .environment(self.delegate.launchAtLogin)
   }
 }

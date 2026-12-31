@@ -72,6 +72,14 @@ func upsertKeychainItem(
 // The solution, then, is to not block cooperative threads.
 //
 // See https://forums.swift.org/t/cooperative-pool-deadlock-when-calling-into-an-opaque-subsystem/70685
+func schedule<T>(on queue: DispatchQueue, _ body: @escaping @Sendable () -> T) async -> T {
+  await withCheckedContinuation { continuation in
+    queue.async {
+      continuation.resume(returning: body())
+    }
+  }
+}
+
 func schedule<T>(on queue: DispatchQueue, _ body: @escaping @Sendable () throws -> T) async throws -> T {
   try await withCheckedThrowingContinuation { continuation in
     queue.async {
